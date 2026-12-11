@@ -15,7 +15,8 @@ data class LocalDraft(
     val chapters: List<String> = emptyList()
 )
 
-class DraftStore(private val context: Context) {
+class DraftStore(context: Context) {
+    private val appContext = context.applicationContext
     private object Keys {
         val title = stringPreferencesKey("draft_title")
         val summary = stringPreferencesKey("draft_summary")
@@ -23,7 +24,7 @@ class DraftStore(private val context: Context) {
     }
 
     suspend fun read(): LocalDraft {
-        val preferences = context.midadDataStore.data.first()
+        val preferences = appContext.midadDataStore.data.first()
         val chapters = runCatching {
             val array = JSONArray(preferences[Keys.chapters] ?: "[]")
             List(array.length()) { index -> array.optString(index) }
@@ -41,7 +42,7 @@ class DraftStore(private val context: Context) {
             draft.chapters.forEach { put(it) }
         }.toString()
 
-        context.midadDataStore.edit { preferences ->
+        appContext.midadDataStore.edit { preferences ->
             preferences[Keys.title] = draft.title
             preferences[Keys.summary] = draft.summary
             preferences[Keys.chapters] = chaptersJson
