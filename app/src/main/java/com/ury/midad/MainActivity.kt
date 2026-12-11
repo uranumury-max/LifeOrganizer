@@ -97,8 +97,12 @@ private fun MidadApp() {
             Header()
             when (tab) {
                 Tab.Read -> ReadScreen(query, { query = it })
-                Tab.Write -> WriteScreen(title, { title = it }, summary, { summary = it },
-                    chapter, { chapter = it }, chapters)
+                Tab.Write -> if (draftLoaded) {
+                    WriteScreen(title, { title = it }, summary, { summary = it },
+                        chapter, { chapter = it }, chapters)
+                } else {
+                    DraftLoadingScreen()
+                }
                 Tab.Explore -> ExploreScreen()
                 Tab.Communities -> CommunitiesScreen()
                 Tab.Leaders -> LeadersScreen()
@@ -139,6 +143,19 @@ private fun ReadScreen(query: String, onQuery: (String) -> Unit) {
             Text("برمجة وتطوير: كرم محمد الشيخ", color = Muted, fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center)
         }
+    }
+}
+
+@Composable
+private fun DraftLoadingScreen() {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        CircularProgressIndicator(color = Gold)
+        Spacer(Modifier.height(16.dp))
+        Text("جارٍ استعادة مسودتك...", color = Paper, fontSize = 15.sp)
     }
 }
 
