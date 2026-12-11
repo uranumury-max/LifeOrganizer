@@ -56,6 +56,7 @@ private fun MidadApp() {
     val context = LocalContext.current
     val draftStore = remember(context) { DraftStore(context) }
     var draftLoaded by remember { mutableStateOf(false) }
+    var draftSaveStatus by remember { mutableStateOf("جارٍ تجهيز المسودة") }
 
     LaunchedEffect(draftStore) {
         val savedDraft = draftStore.read()
@@ -68,8 +69,14 @@ private fun MidadApp() {
 
     LaunchedEffect(draftLoaded, title, summary, chapters.toList()) {
         if (draftLoaded) {
-            delay(500)
-            draftStore.save(LocalDraft(title, summary, chapters.toList()))
+            draftSaveStatus = "توجد تغييرات غير محفوظة"
+            try {
+                delay(500)
+                draftStore.save(LocalDraft(title, summary, chapters.toList()))
+                draftSaveStatus = "محفوظ على هذا الجهاز"
+            } catch (_: Exception) {
+                draftSaveStatus = "تعذّر حفظ المسودة"
+            }
         }
     }
 
@@ -99,7 +106,7 @@ private fun MidadApp() {
                 Tab.Read -> ReadScreen(query, { query = it })
                 Tab.Write -> if (draftLoaded) {
                     WriteScreen(title, { title = it }, summary, { summary = it },
-                        chapter, { chapter = it }, chapters)
+                        chapter, { chapter = it }, chapters, draftSaveStatus)
                 } else {
                     DraftLoadingScreen()
                 }
@@ -164,7 +171,8 @@ private fun WriteScreen(
     title: String, onTitle: (String) -> Unit,
     summary: String, onSummary: (String) -> Unit,
     chapter: String, onChapter: (String) -> Unit,
-    chapters: MutableList<String>
+    chapters: MutableList<String>,
+    saveStatus: String
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -187,8 +195,12 @@ private fun WriteScreen(
                 Text(saved, color = Paper, modifier = Modifier.padding(14.dp), maxLines = 3)
             }
         }
-        item { Text("تُحفظ المسودة تلقائياً على هذا الجهاز. النشر والمزامنة بين الأجهزة غير متاحين بعد.",
-            color = Muted, fontSize = 11.sp, lineHeight = 18.sp) }
+        item {
+            Text(saveStatus, color = if (saveStatus == "محفوظ على هذا الجهاز") Gold else Muted,
+                fontSize = 11.sp)
+            Text("هذه مسودة محلية واحدة. النشر والمزامنة بين الأجهزة غير متاحين بعد.",
+                color = Muted, fontSize = 11.sp, lineHeight = 18.sp)
+        }
     }
 }
 
