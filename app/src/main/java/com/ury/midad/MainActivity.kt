@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,6 +53,25 @@ private fun MidadApp() {
     var summary by remember { mutableStateOf("") }
     var chapter by remember { mutableStateOf("") }
     val chapters = remember { mutableStateListOf<String>() }
+    val context = LocalContext.current
+    val draftStore = remember(context) { DraftStore(context) }
+    var draftLoaded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(draftStore) {
+        val savedDraft = draftStore.read()
+        title = savedDraft.title
+        summary = savedDraft.summary
+        chapters.clear()
+        chapters.addAll(savedDraft.chapters)
+        draftLoaded = true
+    }
+
+    LaunchedEffect(draftLoaded, title, summary, chapters.toList()) {
+        if (draftLoaded) {
+            delay(500)
+            draftStore.save(LocalDraft(title, summary, chapters.toList()))
+        }
+    }
 
     Scaffold(
         containerColor = Ink,
@@ -149,7 +170,7 @@ private fun WriteScreen(
                 Text(saved, color = Paper, modifier = Modifier.padding(14.dp), maxLines = 3)
             }
         }
-        item { Text("المسودة محفوظة مؤقتاً داخل الواجهة. الحفظ الدائم والنشر السحابي سيُضافان بعد ربط قاعدة البيانات.",
+        item { Text("تُحفظ المسودة تلقائياً على هذا الجهاز. النشر والمزامنة بين الأجهزة غير متاحين بعد.",
             color = Muted, fontSize = 11.sp, lineHeight = 18.sp) }
     }
 }
