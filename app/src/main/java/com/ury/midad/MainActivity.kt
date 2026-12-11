@@ -31,13 +31,6 @@ private enum class Tab(val title: String, val icon: String) {
     Read("اقرأ", "▤"), Write("اكتب", "✎"), Explore("تصفّح", "⌕"),
     Communities("مجتمعات", "◎"), Leaders("الصدارة", "♛")
 }
-private data class Book(val title: String, val author: String, val type: String, val rating: String, val about: String)
-private val books = listOf(
-    Book("أطياف الروح", "ليلى الأحمد", "رواية • خيال", "4.9", "حكاية عن الذاكرة والأماكن التي تسكننا."),
-    Book("على حافة الضوء", "آدم ناصر", "رواية • اجتماعي", "4.8", "رحلة بحث عن بداية جديدة وسط مدينة لا تنام."),
-    Book("رسائل لم تصل", "سلمى ياسين", "خواطر", "4.7", "نصوص قصيرة عن المسافات والكلمات المؤجلة.")
-)
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,54 +102,21 @@ private fun Header() {
 
 @Composable
 private fun ReadScreen(query: String, onQuery: (String) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp)
-    ) {
-        item {
-            Card(colors = CardDefaults.cardColors(containerColor = Soft),
-                shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("✦ اقتباس اليوم", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("«بعض الحكايات لا تنتهي حين نغلق الكتاب، بل تبدأ عندها.»",
-                        color = Paper, fontSize = 18.sp, lineHeight = 29.sp, fontWeight = FontWeight.Medium)
-                    Text("— من دفتر الحكايات", color = Muted, fontSize = 11.sp)
-                }
-            }
-        }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item { Heading("اقرأ", "اكتشف الأعمال الأدبية المنشورة على مِداد") }
         item {
             OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), singleLine = true,
-                placeholder = { Text("ابحث عن رواية أو كاتب...") }, shape = RoundedCornerShape(16.dp))
+                placeholder = { Text("ابحث عن عمل أو كاتب") }, shape = RoundedCornerShape(16.dp))
         }
-        item { Heading("أعمال تستحق القراءة", "مختارات مِداد") }
-        items(books.filter { it.title.contains(query, true) || it.author.contains(query, true) || query.isBlank() }) {
-            BookCard(it)
+        item {
+            EmptyState("✧", if (query.isBlank()) "لا توجد أعمال منشورة بعد" else "لا توجد نتائج",
+                if (query.isBlank()) "ستظهر هنا الأعمال الأدبية فور نشرها من الكتّاب."
+                else "لم نعثر على نتائج مطابقة. جرّب عبارة بحث أخرى.")
         }
         item {
             Text("برمجة وتطوير: كرم محمد الشيخ", color = Muted, fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center)
-        }
-    }
-}
-
-@Composable
-private fun BookCard(book: Book) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)) {
-        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(13.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.size(66.dp, 88.dp).background(Soft, RoundedCornerShape(11.dp)),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("✧", color = Gold, fontSize = 25.sp)
-                Text("مِداد", color = Paper, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(book.title, color = Paper, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("بقلم ${book.author}", color = Muted, fontSize = 12.sp)
-                Text(book.about, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
-                Text("${book.type}   ★ ${book.rating}", color = Gold, fontSize = 11.sp)
-            }
         }
     }
 }
@@ -196,60 +156,47 @@ private fun WriteScreen(
 
 @Composable
 private fun ExploreScreen() {
-    val categories = listOf("الروايات", "القصص القصيرة", "الخواطر", "الاقتباسات", "الأعمال المكتملة", "الأعمال الجديدة")
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Heading("اكتشف عوالم جديدة", "مسارات مقترحة") }
-        items(categories) { label ->
-            Card(Modifier.fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Panel),
-                shape = RoundedCornerShape(16.dp)) {
-                Row(Modifier.padding(18.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(label, color = Paper, fontSize = 16.sp)
-                    Text("‹", color = Gold, fontSize = 22.sp)
-                }
-            }
-        }
+    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Heading("تصفّح", "اعثر على ما يستحق وقتك")
+        EmptyState("⌕", "مساحة الاكتشاف قيد التجهيز",
+            "ستُتاح هنا تصنيفات الأعمال والاقتراحات والفرز عندما يصبح محتوى مِداد متاحاً.")
     }
 }
 
 @Composable
 private fun CommunitiesScreen() {
-    val groups = listOf("نادي أطياف الروح", "قرّاء الأدب العربي", "ورشة كتابة الرواية")
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Heading("مجتمعات القرّاء", "كل حكاية تجمع حولها أشخاصاً") }
-        items(groups) { name ->
-            Card(colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, color = Paper, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("مساحة للنقاش وتبادل الانطباعات والأفكار.", color = Muted, fontSize = 12.sp)
-                    Text("استكشاف المجتمع  ←", color = Gold, fontSize = 12.sp)
-                }
-            }
-        }
-        item { Text("الدردشة والغرف الصوتية ستُفعّل بعد بناء نظام الحسابات والمجتمعات.",
-            color = Muted, fontSize = 11.sp) }
+    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Heading("المجتمعات", "ناقش الأعمال وتواصل مع القرّاء")
+        EmptyState("◎", "لا توجد مجتمعات بعد",
+            "ستظهر مجتمعات الأعمال ومساحات النقاش بعد تفعيل الحسابات وربط قاعدة البيانات.")
     }
 }
 
 @Composable
 private fun LeadersScreen() {
-    val readers = listOf("نور الهدى" to "2,450 XP", "آدم الكاتب" to "2,120 XP",
-        "ليان" to "1,870 XP", "سليم" to "1,540 XP")
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        item { Heading("قائمة الصدارة", "القرّاء الأكثر نشاطاً") }
-        items(readers.withIndex().toList()) { entry ->
-            Card(colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("#${entry.index + 1}   ${entry.value.first}", color = Paper, fontWeight = FontWeight.SemiBold)
-                    Text(entry.value.second, color = Gold, fontSize = 13.sp)
-                }
+    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Heading("قائمة الصدارة", "التقدير يُبنى على المشاركة الحقيقية")
+        EmptyState("♛", "الصدارة لم تبدأ بعد",
+            "ستظهر المراتب والنقاط بعد إطلاق نظام النشاط واحتساب XP من الخادم.")
+    }
+}
+
+@Composable
+private fun EmptyState(symbol: String, title: String, message: String) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(62.dp).background(Soft, RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center) {
+                Text(symbol, color = Gold, fontSize = 29.sp)
             }
+            Text(title, color = Paper, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center)
+            Text(message, color = Muted, fontSize = 12.sp, lineHeight = 20.sp,
+                textAlign = TextAlign.Center)
         }
-        item { Text("الأرقام تجريبية؛ سيُحتسب XP من الخادم بعد ربط قاعدة البيانات.",
-            color = Muted, fontSize = 11.sp) }
     }
 }
 
