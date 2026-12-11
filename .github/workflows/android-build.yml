@@ -31,7 +31,18 @@ jobs:
           gradle-version: "8.11.1"
 
       - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2; do
+            if gradle --no-daemon :app:assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 1 ]; then
+              echo "Build failed; retrying once in case of a temporary dependency repository issue."
+              sleep 15
+            fi
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
