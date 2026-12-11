@@ -28,4 +28,4 @@ All user-facing database access must be protected by Row Level Security. Privile
 Room is planned for downloaded works, chapter content and reading position. A download should be explicit and removable by the user. Sync must handle changed or deleted published content safely.
 
 ## Current limitations
-The current screens use local demonstration data. Authentication, persistence, publishing, realtime chat, offline downloads and audio are not implemented yet.
+The reading, discovery, community and leaderboard screens currently show honest empty states; they do not contain fabricated books, profiles or activity. The writing screen stores a single working draft locally with Preferences DataStore. Authentication, cloud sync, publishing, realtime chat, offline book downloads and audio are not implemented yet.
