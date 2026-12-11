@@ -172,7 +172,7 @@ for select to authenticated
 using (
     exists (
         select 1 from public.works w
-        where w.id = work_id and (w.status <> 'draft' or w.author_id = auth.uid())
+        where w.id = chapters.work_id and (w.status <> 'draft' or w.author_id = auth.uid())
     )
 );
 create policy "Authors manage chapters" on public.chapters
@@ -192,7 +192,7 @@ for all to authenticated using (user_id = auth.uid()) with check (user_id = auth
 -- Reviews are visible for published works; each reader controls their own review.
 create policy "Reviews of visible works are readable" on public.reviews
 for select to authenticated
-using (exists (select 1 from public.works w where w.id = work_id and w.status <> 'draft'));
+using (exists (select 1 from public.works w where w.id = reviews.work_id and w.status <> 'draft'));
 create policy "Users manage own reviews" on public.reviews
 for all to authenticated
 using (user_id = auth.uid())
@@ -215,7 +215,7 @@ create policy "Members read community posts" on public.community_posts
 for select to authenticated
 using (exists (
     select 1 from public.community_members m
-    where m.community_id = community_id and m.user_id = auth.uid()
+    where m.community_id = community_posts.community_id and m.user_id = auth.uid()
 ));
 create policy "Members create posts as themselves" on public.community_posts
 for insert to authenticated
